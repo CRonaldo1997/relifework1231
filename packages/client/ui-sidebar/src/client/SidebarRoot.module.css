@@ -232,11 +232,12 @@
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  height: 60px;
-  padding: 8px 0 8px 8px;
+  height: auto;
+  min-height: 64px;
+  padding: 10px calc(var(--dsh-sidebar-paint-inset) + 1px) 12px;
   margin-bottom: 0;
   box-sizing: border-box;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .collapsed .logoRow {
@@ -275,10 +276,11 @@
 /* Mark and name are independent slots; the shell owns their shared baseline,
    spacing, and height so either occupant can vary in width. */
 .brandIdentity {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 5px;
-  height: 24px;
+  width: 100%;
+  height: 100%;
   min-width: 0;
 }
 
@@ -290,11 +292,13 @@
 }
 
 .brandName {
-  display: inline-flex;
+  flex: 1;
+  display: flex;
   align-items: center;
   gap: 6px;
+  width: 100%;
   min-width: 0;
-  height: 24px;
+  height: 100%;
   font-size: 18px;
   font-weight: 600;
   line-height: 24px;

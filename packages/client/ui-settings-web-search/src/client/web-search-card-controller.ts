@@ -10,6 +10,7 @@ import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-api-remotes/client'
 import type { WebProviderInfo, WebProviderList as ProviderList } from '@deepseek-ai/dsh-web/types'
 import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
+import type { CustomWebProvidersFace, WebFetchHttpSettings } from './CustomWebProvidersSection.tsx'
 import {
   SettingsFormModel, settingsNumberField, settingsTextField,
   type SettingsFieldState, type SettingsFormActions, type SettingsFormShell, type SettingsFormScope,
@@ -24,6 +25,8 @@ export const WEB_SEARCH_NS = 'web-search-deepseek'
 export const WEB_API_NS = 'web-deepseek-api'
 /** Namespace of the web service's provider selection. */
 export const WEB_NS = 'web'
+/** Namespace of the local HTTP fetch plugin hosting custom Tavily/Firecrawl providers. */
+export const WEB_FETCH_HTTP_NS = 'web-fetch-http'
 
 /** Provider ids of the official providers whose settings this page edits. */
 export const PROVIDER_IDS = {
@@ -196,6 +199,8 @@ export interface WebSearchCardFace extends Pick<SettingsFormActions, 'save' | 'd
   retryProviders: () => void
   /** Resolve a provider description to the active language. */
   resolveText: (text: NonNullable<WebProviderOption['description']>) => string
+  /** Editor face for custom Tavily / Firecrawl (v2) providers. */
+  customProviders: CustomWebProvidersFace
 }
 
 /** A capability whose DeepSeek API has a billing menu. */
@@ -217,6 +222,8 @@ export interface WebSearchCardScopes {
   api: SettingsFormScope<WebApiSettings>
   /** Legacy Messages search settings. */
   legacy: SettingsFormScope<WebLegacySettings>
+  /** Custom Tavily / Firecrawl providers hosted on `web-fetch-http`. */
+  customFetch: SettingsFormScope<WebFetchHttpSettings>
 }
 
 /** What the credentials domain last reported for the legacy key control. */
@@ -578,6 +585,14 @@ export class WebSearchCardController {
       selectBilling: (capability, billing) => { this.selectBilling(capability, billing) },
       retryProviders: () => { this.refreshProviders() },
       resolveText: text => this.ctx.locale.resolveText(text),
+      customProviders: {
+        scope: this.scopes.customFetch,
+        credentials: {
+          describe: refs => this.ctx.remote.credentials.describe([...refs]),
+          set: (ref, value) => this.ctx.remote.credentials.set(ref, value),
+        },
+        onChanged: () => { this.refreshProviders() },
+      },
       save: () => { void this.save() },
       discard: () => {
         for (const form of [this.selection, this.api, this.legacy]) form.actions().discard()

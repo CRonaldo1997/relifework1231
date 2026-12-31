@@ -1,0 +1,21 @@
+.logoLight,
+.logoDark {
+  display: block;
+  width: 82%;
+  max-width: 184px;
+  height: auto;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.logoDark {
+  display: none;
+}
+
+:global(body[data-ds-dark-theme]) .logoLight {
+  display: none;
+}
+
+:global(body[data-ds-dark-theme]) .logoDark {
+  display: block;
+}

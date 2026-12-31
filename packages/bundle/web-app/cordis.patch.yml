@@ -24,7 +24,7 @@
 - id: session-query-sqlite
   config:
     path: ':memory:'
-    openAt: never
+    openAt: first-search
 
 # The sidebar searches through ctx.sessionSearch; the Web Host brings its
 # index up to date in the background at startup.
@@ -106,6 +106,39 @@
     - id: file-reference-local
       name: '@deepseek-ai/dsh-file-reference-local'
 
+    # Local file-backed curated memory (USER.md + workspace-isolated MEMORY.md)
+    # with snapshot-frozen prompt injection and asynchronous turn extraction.
+    - id: memory-local
+      name: '@deepseek-ai/dsh-memory-local'
+      config:
+        # Store alongside sessions and storages under DSH_HOME so memory persists across uninstall/reinstall.
+        memoryDir: !!js dshHomePath('memories')
+        userCharLimit: 1500
+        memoryCharLimit: 2500
+        autoExtract: true
+        extractionMaxInputChars: 8000
+        extractionMaxOutputTokens: 1024
+        extractionTimeoutMs: 30000
+
+    # Background skill evolution and inactivity curator over ~/.dsh/skills.
+    # Its volatile `enabled` field is toggled in Settings -> General -> Session preferences.
+    - id: self-evolution
+      name: '@deepseek-ai/dsh-self-evolution'
+      config:
+        skillsDir: !!js dshHomePath('skills')
+        stateDir: !!js dshHomePath('skills-evolution')
+        skillNudgeThreshold: 3
+        reviewMaxInputChars: 10000
+        reviewMaxOutputTokens: 2048
+        reviewTimeoutMs: 45000
+        curatorEnabled: true
+        curatorIntervalHours: 24
+        staleAfterDays: 14
+        archiveAfterDays: 30
+
+    # Enable read-only session history search tools over the SQLite FTS index.
+    - id: tool-session-query
+      name: '@deepseek-ai/dsh-tool-session-query'
     # Whole-log turn/step counts for the chat stats strip (the sessionStats
     # projection key); the projection registry itself is a base-layer row.
     - id: session-stats
@@ -413,6 +446,9 @@
 
     - id: ui-settings-models
       name: '@deepseek-ai/dsh-client-ui-settings-models'
+
+    - id: ui-settings-memory
+      name: '@deepseek-ai/dsh-client-ui-settings-memory'
 
     # Plugin management: the sidebar Plugins page installs, enables, disables,
     # and removes the profile's bundles through the `pluginManager` Remote.
@@ -722,3 +758,56 @@
   disabled: false
   config:
     default: ptc
+
+# ── closed-network policy ───────────────────────────────────────────────────
+#
+# This product runs on an internal network: nothing here may contact DeepSeek
+# services or send product data outside the deployment. Models come from
+# user-configured providers (llm-pi-ai) and web search/fetch from the custom
+# providers hosted by web-fetch-http.
+
+# Product telemetry and analytics.
+- id: desktop-product-telemetry
+  disabled: true
+
+- id: product-analytics
+  disabled: true
+  config:
+    enabled: false
+
+# Feedback telemetry upload UI and session-log upload UI.
+- id: ui-message-feedback
+  disabled: true
+
+- id: ui-settings-session-log
+  disabled: true
+
+# Session-log upload to DeepSeek.
+- id: session-log-deepseek
+  disabled: true
+
+# DeepSeek account sign-in, notifications, and chat import.
+- id: deepseek-account-notifications
+  disabled: true
+
+- id: ui-account-notifications
+  disabled: true
+
+- id: ui-settings-account
+  disabled: true
+
+- id: deepseek-chat-import
+  disabled: true
+
+# DeepSeek-hosted model routes and web providers.
+- id: llm-deepseek-account
+  disabled: true
+
+- id: llm-deepseek
+  disabled: true
+
+- id: web-search-deepseek
+  disabled: true
+
+- id: web-deepseek-api
+  disabled: true

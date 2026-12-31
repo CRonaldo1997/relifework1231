@@ -132,7 +132,7 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Sair do Tencent Docs?',
     },
     body: {
-      zh: '将删除 DSH 保存的腾讯文档授权，之后对话中无法使用腾讯文档。',
+      zh: '将删除 寿再办公 保存的腾讯文档授权，之后对话中无法使用腾讯文档。',
       en: 'This deletes the Tencent Docs authorization DSH saved, so conversations can no longer use Tencent Docs.',
       ja: 'DSH が保存した Tencent Docs の認可を削除します。以後、会話の中で Tencent Docs は使用できなくなります。',
       es: 'Se eliminará la autorización de Tencent Docs que guardó DSH, por lo que las conversaciones ya no podrán usar Tencent Docs.',

@@ -32,9 +32,9 @@ export const HINT_COPY: Readonly<Record<HintLocale, HintCopy>> = {
     pausedShort: 'Paused',
   },
   zh: {
-    automating: 'DeepSeek Harness 正在操作',
+    automating: '寿再办公 正在操作',
     automatingShort: '操作中',
-    paused: 'DeepSeek Harness 已暂停',
+    paused: '寿再办公 已暂停',
     pausedShort: '已暂停',
   },
   ja: {

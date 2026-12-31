@@ -6,6 +6,7 @@ const MIME: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json',
   '.woff2': 'font/woff2', '.png': 'image/png', '.ico': 'image/x-icon',
+  '.webm': 'video/webm', '.m4a': 'audio/mp4', '.mp4': 'video/mp4',
 }
 const BOOT = '<script>globalThis.__DSH_BOOT_READY__ = Promise.withResolvers()</script>'
 
@@ -28,10 +29,41 @@ export async function serveWebDocument(request: Request, root: string): Promise<
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return new Response(null, { status: 404 })
     throw error
   }
-  const content = pathname === '/' || pathname === '/index.html'
-    ? body.toString().replace('<head>', '<head>' + BOOT) : new Uint8Array(body)
-  return new Response(request.method === 'HEAD' ? null : content, {
-    headers: { 'content-type': MIME[extname(target)] ?? 'application/octet-stream' },
+  const contentType = MIME[extname(target)] ?? 'application/octet-stream'
+  if (pathname === '/' || pathname === '/index.html') {
+    const html = body.toString().replace('<head>', '<head>' + BOOT)
+    return new Response(request.method === 'HEAD' ? null : html, {
+      headers: { 'content-type': contentType },
+    })
+  }
+  const total = body.byteLength
+  const rangeHeader = request.headers.get('range')
+  if (rangeHeader !== null) {
+    const match = /^bytes=(\d*)-(\d*)$/u.exec(rangeHeader.trim())
+    if (match !== null && (match[1] !== '' || match[2] !== '')) {
+      const start = match[1] === '' ? Math.max(total - Number(match[2]), 0) : Number(match[1])
+      const end = match[1] === '' || match[2] === '' ? total - 1 : Math.min(Number(match[2]), total - 1)
+      if (Number.isInteger(start) && Number.isInteger(end) && start >= 0 && start <= end && start < total) {
+        const slice = new Uint8Array(body.subarray(start, end + 1))
+        return new Response(request.method === 'HEAD' ? null : slice, {
+          status: 206,
+          headers: {
+            'content-type': contentType,
+            'accept-ranges': 'bytes',
+            'content-length': String(slice.byteLength),
+            'content-range': `bytes ${String(start)}-${String(end)}/${String(total)}`,
+          },
+        })
+      }
+      return new Response(null, { status: 416, headers: { 'content-range': `bytes */${String(total)}` } })
+    }
+  }
+  return new Response(request.method === 'HEAD' ? null : new Uint8Array(body), {
+    headers: {
+      'content-type': contentType,
+      'accept-ranges': 'bytes',
+      'content-length': String(total),
+    },
   })
 }
 

@@ -11,7 +11,7 @@
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
-              prefix: 该助手为DeepSeek，由深度求索公司创造。
+              prefix: '你是中再寿险的Agent智能助手"寿再办公"，运行于企业内网环境中，提供安全、专业、高效的智慧办公服务。'
               complete: true
               includeRuntimeContext: false
           - id: optional-working-directory-context

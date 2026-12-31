@@ -59,7 +59,7 @@ export const zh = {
   'folderError.retry': '重新选择',
   'installationDirectory.title': '建议在其他位置添加工作区',
   'installationDirectory.folderTitle': '建议添加其他位置的文件夹',
-  'installationDirectory.body': '所选文件夹位于 DSH 安装目录内。更新 DSH 时会替换整个安装目录，保存在其中的文件可能会丢失。',
+  'installationDirectory.body': '所选文件夹位于 寿再办公 安装目录内。更新 寿再办公 时会替换整个安装目录，保存在其中的文件可能会丢失。',
   'installationDirectory.proceed': '仍要添加',
   'rename': '重命名',
   'rename.session.title': '重命名会话',

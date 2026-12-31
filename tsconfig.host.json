@@ -254,6 +254,8 @@
     { "path": "./packages/credentials/credentials-local" },
     { "path": "./packages/credentials/authorization" },
     { "path": "./packages/experimental/tool-session-query" },
+    { "path": "./packages/context/self-evolution" },
+    { "path": "./packages/context/memory-local" },
     { "path": "./packages/storage/storage" },
     { "path": "./packages/storage/storage-json" },
     { "path": "./packages/storage/storage-sqlite" },

@@ -15,6 +15,7 @@ import {
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { formLabels, type WebSearchSettingsLocaleKey } from './locales.ts'
 import styles from './WebSearchCard.module.css'
+import { CustomWebProvidersSection } from './CustomWebProvidersSection.tsx'
 import {
   PROVIDER_IDS, type WebBilling, type WebBillingState, type WebProviderOption, type WebProviderSelection,
   type WebSearchCardFace, type WebSearchCardState,
@@ -135,6 +136,7 @@ export function WebSearchCard(props: WebSearchCardProps) {
           </div>
         )}
       </section>
+      <CustomWebProvidersSection face={props.customProviders} />
     </SettingsForm>
   )
 }

@@ -147,13 +147,13 @@ export const zh: Record<AgentPresetSettingsKey, string> = {
   chooseMode: '选择模式',
   legacySaveError: '无法保存传统模式设置，请重试',
   modePrompt: '帮我创建一个自定义会话模式。',
-  pluginPrompt: '帮我创建一个 DSH 插件。',
+  pluginPrompt: '帮我创建一个 寿再办公 插件。',
 
   close: '关闭',
 
   creatorDraft: '让 Agent 创建会话模式',
   createPlugin: '让 Agent 创建插件',
-  createPluginDescription: '在智能体模式下创建 DSH 插件',
+  createPluginDescription: '在智能体模式下创建 寿再办公 插件',
   createPluginChecking: '正在确认智能体模式是否可用',
   createPluginUnavailable: '暂时不可用，请重新打开菜单重试',
   createPluginMissing: '当前配置未提供智能体模式',

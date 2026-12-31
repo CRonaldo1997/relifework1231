@@ -99,6 +99,7 @@ export class AppWebEntry {
       // know that trap. It installs before the first mount, so the surface the
       // renderer draws is the one the first frame measures.
       this.stopDragRecall = installWindowDragRecall({ document: this.container.ownerDocument })
+      await this.page.waitForAnimation()
       await mountClient(ctx, this.container)
     } catch (reason) {
       console.error(reason)

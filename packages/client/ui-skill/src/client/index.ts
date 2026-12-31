@@ -21,8 +21,12 @@ import type {} from '@deepseek-ai/dsh-client-locale/client'
 // Type-only: pulls the SlotRegistry service merge (ctx.slots).
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
+import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
+import type { MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
 import { SkillRow } from './SkillRow.tsx'
 import { SkillReference, type SkillReferenceInjected } from './SkillReference.tsx'
+import { SkillsManagerPanel } from './SkillsManagerPanel.tsx'
+import { SkillsPanelIcon } from './SkillsPanelIcon.tsx'
 import { skillReferenceRule } from './user-text-rules.ts'
 export type {} from './user-text-rules.ts'
 import { en, ja, es, fr, de, ru, pt, NS, zh, type SkillKey } from './locales.ts'
@@ -136,6 +140,22 @@ export function apply(ctx: ClientContext): void {
   // The bound translate resolves against the registered dictionaries with the
   // locale service's own fallback ladder; candidate-time reads stay plain text.
   const t = ctx.locale.bind(NS)
+  const skillsPanelId = 'skills' as MainPanelId
+
+  ctx.slots.inject('main', () => ctx.slots.register({
+    name: 'main',
+    key: skillsPanelId,
+    locale: NS,
+    inject: () => ({ onSkillsChanged: clearAll }),
+  }, SkillsManagerPanel))
+
+  ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+    name: 'sidebar.panellist',
+    id: skillsPanelId,
+    order: 5,
+    locale: NS,
+    label: () => t('panel.title'),
+  }, SkillsPanelIcon))
 
   const source = {
     trigger: '/',

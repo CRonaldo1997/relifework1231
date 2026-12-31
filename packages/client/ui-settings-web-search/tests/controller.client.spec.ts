@@ -72,13 +72,15 @@ function bench(options: { accept?: boolean; configured?: boolean | Record<string
   const web = stubConfigForm<WebProviderSelection>()
   const api = stubConfigForm<WebApiSettings>()
   const legacy = stubConfigForm<WebLegacySettings>()
+  const customFetch = stubConfigForm<{ customProviders?: [] }>()
   if (options.accept === true) {
     acceptWrites(web)
     acceptWrites(api)
     acceptWrites(legacy)
+    acceptWrites(customFetch)
   }
   const remote = remoteApi(options.configured ?? true)
-  const controller = new WebSearchCardController({ web: web.scope, api: api.scope, legacy: legacy.scope }, options.ctx ?? remote.ctx)
+  const controller = new WebSearchCardController({ web: web.scope, api: api.scope, legacy: legacy.scope, customFetch: customFetch.scope }, options.ctx ?? remote.ctx)
   const face = controller.inject()
   return {
     web, api, legacy, credentials: remote, controller, face, state: () => face.hooks.webSearchCard.getSnapshot(),
@@ -406,10 +408,11 @@ describe('WebSearchCardController legacy key', () => {
     const web = stubConfigForm<WebProviderSelection>()
     const api = stubConfigForm<WebApiSettings>()
     const legacy = stubConfigForm<WebLegacySettings>()
+    const customFetch = stubConfigForm<{ customProviders?: [] }>()
     web.publish({ status: 'ready', writable: true, value: LEGACY_SELECTION, base: LEGACY_SELECTION, user: {} })
     legacy.publish({ status: 'ready', writable: true, value: { apiKeyEnv: 'SERVED_KEY' }, base: {}, user: {} })
     const remote = remoteApi({ SERVED_KEY: true })
-    const controller = new WebSearchCardController({ web: web.scope, api: api.scope, legacy: legacy.scope }, remote.ctx)
+    const controller = new WebSearchCardController({ web: web.scope, api: api.scope, legacy: legacy.scope, customFetch: customFetch.scope }, remote.ctx)
     try {
       expect(remote.describe).toHaveBeenCalledExactlyOnceWith(['SERVED_KEY'])
       await vi.waitFor(() => { expect(controller.inject().hooks.webSearchCard.getSnapshot().legacyKey?.configured).toBe(true) })

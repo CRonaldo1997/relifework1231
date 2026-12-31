@@ -9,7 +9,7 @@
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
-              prefix: You are a coding agent powered by the {{model}} model.
+              prefix: '你是中再寿险的Agent智能助手"寿再办公"，运行于企业内网环境中，基于 {{model}} 模型提供安全、专业、高效的智慧办公服务。'
           - id: progress-updates
             name: '@deepseek-ai/dsh-progress-updates'
           - id: agent-instructions

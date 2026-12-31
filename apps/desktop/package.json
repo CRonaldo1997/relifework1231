@@ -1,11 +1,11 @@
 {
   "name": "@deepseek-ai/dsh-desktop",
-  "description": "Electron desktop shell for a bundled dsh runtime and external plugins",
+  "description": "寿再办公 (RE LIFE WORK) 桌面客户端",
   "version": "0.4.1-alpha.1",
   "private": true,
   "license": "MIT",
   "author": {
-    "name": "Hangzhou DeepSeek Artificial Intelligence Co., Ltd."
+    "name": "中国人寿再保险有限责任公司"
   },
   "type": "module",
   "desktopName": "deepseek-harness.desktop",

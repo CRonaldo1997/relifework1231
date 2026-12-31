@@ -48,7 +48,13 @@
       "path": "../ui-slots"
     },
     {
+      "path": "../ui-sidebar"
+    },
+    {
       "path": "../ui-sidebar-right"
+    },
+    {
+      "path": "../ui-layout"
     },
     {
       "path": "../../util/workspace-path"

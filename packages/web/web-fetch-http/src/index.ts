@@ -5,11 +5,12 @@
  * @module @deepseek-ai/dsh-web-fetch-http
  */
 
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context, Volatile } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import type {} from '@deepseek-ai/dsh-web'
 import { HttpFetchProvider } from './provider.ts'
 import type { HttpFetchLimits } from './provider.ts'
+import { registerCustomWebProviders, type CustomWebProviderConfig } from './custom-providers.ts'
 
 const MAX_NODE_TIMER_DELAY_MS = 2_147_483_647
 
@@ -40,14 +41,27 @@ export interface Config {
   maxRedirects?: number
   /** `User-Agent` header sent on every request. */
   userAgent?: string
+  /** Optional user-configured Tavily or Firecrawl (v2) search/fetch providers. */
+  customProviders: Volatile<CustomWebProviderConfig[]>
 }
 
-export const Config: z<Config> = z.object({
+const CustomWebProviderSchema: z<CustomWebProviderConfig> = z.object({
+  id: z.string().required(),
+  name: z.string().required(),
+  type: z.union(['tavily', 'firecrawl'] as const).required(),
+  baseUrl: z.string().required(),
+  apiKeyRef: z.string(),
+  enableSearch: z.boolean().default(true),
+  enableFetch: z.boolean().default(true),
+})
+
+export const Config = z.object({
   maxResponseBytes: z.number().default(5_000_000),
   maxBodyChars: z.number().default(100_000),
   timeoutMs: z.number().default(30_000),
   maxRedirects: z.number().default(5),
   userAgent: z.string().default(DEFAULT_USER_AGENT),
+  customProviders: z.array(CustomWebProviderSchema).default([]).volatile(),
 })
 
 /** Complete config after schemastery applies every field default. */
@@ -91,4 +105,19 @@ export function apply(ctx: Context, config: Config): void {
     userAgent: resolved.userAgent,
   }
   ctx.web.registerFetchProvider(new HttpFetchProvider(limits))
+  const customLimits = { maxBodyChars: resolved.maxBodyChars, timeoutMs: resolved.timeoutMs }
+  let disposeCustom: (() => void) | undefined
+  let lastSnapshot = ''
+  const syncCustomProviders = (): void => {
+    const list = resolved.customProviders.get()
+    const nextSnapshot = JSON.stringify(list)
+    if (nextSnapshot === lastSnapshot) return
+    lastSnapshot = nextSnapshot
+    disposeCustom?.()
+    disposeCustom = list.length > 0 ? registerCustomWebProviders(ctx, list, customLimits) : undefined
+  }
+  syncCustomProviders()
+  const onEvent = ctx.on as (event: string, listener: () => void) => () => void
+  const offVolatile = onEvent.call(ctx, 'loader/volatile-update', syncCustomProviders)
+  ctx.effect(() => () => { offVolatile(); disposeCustom?.(); disposeCustom = undefined }, 'web-fetch-http: custom providers')
 }

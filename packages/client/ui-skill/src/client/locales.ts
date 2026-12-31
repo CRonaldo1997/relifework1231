@@ -13,6 +13,7 @@ export const zh = {
   'row.instructions': '说明',
   'row.inspect': '查看',
   'menu.userOnly': '仅用户',
+  'panel.title': '技能',
 } satisfies Record<string, string>
 
 /** The skill namespace key union. */
@@ -28,6 +29,7 @@ export const en = {
   'row.instructions': 'Instructions',
   'row.inspect': 'Inspect',
   'menu.userOnly': 'user-only',
+  'panel.title': 'Skills',
 } satisfies Record<SkillKey, string>
 
 /** Japanese copy, checked against the English keys. */
@@ -40,6 +42,7 @@ export const ja = {
   'row.instructions': '手順',
   'row.inspect': '検査',
   'menu.userOnly': 'ユーザー専用',
+  'panel.title': 'スキル',
 } satisfies Record<keyof typeof en, string>
 
 /** Spanish dictionary, checked against the English keys. */
@@ -52,6 +55,7 @@ export const es = {
   'row.instructions': 'Instrucciones',
   'row.inspect': 'Inspeccionar',
   'menu.userOnly': 'solo usuario',
+  'panel.title': 'Habilidades',
 } satisfies Record<keyof typeof en, string>
 
 /** French dictionary, checked against the English keys. */
@@ -64,6 +68,7 @@ export const fr = {
   'row.instructions': 'Instructions',
   'row.inspect': 'Inspecter',
   'menu.userOnly': 'utilisateur uniquement',
+  'panel.title': 'Compétences',
 } satisfies Record<keyof typeof en, string>
 
 /** German dictionary, checked against the English keys. */
@@ -76,6 +81,7 @@ export const de = {
   'row.instructions': 'Anweisungen',
   'row.inspect': 'Inspizieren',
   'menu.userOnly': 'Nur für Benutzer',
+  'panel.title': 'Fähigkeiten',
 } satisfies Record<keyof typeof en, string>
 
 /** Russian dictionary, checked against the English keys. */
@@ -88,6 +94,7 @@ export const ru = {
   'row.instructions': 'Инструкции',
   'row.inspect': 'Просмотреть',
   'menu.userOnly': 'только для пользователей',
+  'panel.title': 'Навыки',
 } satisfies Record<keyof typeof en, string>
 
 /** Portuguese dictionary, checked against the English keys. */
@@ -100,4 +107,5 @@ export const pt = {
   'row.instructions': 'Instruções',
   'row.inspect': 'Inspecionar',
   'menu.userOnly': 'somente usuário',
+  'panel.title': 'Habilidades',
 } satisfies Record<keyof typeof en, string>

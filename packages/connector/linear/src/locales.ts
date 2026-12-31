@@ -132,7 +132,7 @@ export const COPY: McpAccountCopy<ShippedText> = {
       pt: 'Sair do Linear?',
     },
     body: {
-      zh: '将删除 DSH 保存的 Linear 授权，之后对话中无法使用 Linear。如需在 Linear 一侧撤销连接，请到 Linear 的设置中处理。',
+      zh: '将删除 寿再办公 保存的 Linear 授权，之后对话中无法使用 Linear。如需在 Linear 一侧撤销连接，请到 Linear 的设置中处理。',
       en: 'This deletes the Linear authorization DSH saved, so conversations can no longer use Linear. To revoke the connection on Linear\'s side, use Linear\'s settings.',
       ja: 'DSH が保存した Linear の認可を削除します。以後、会話の中で Linear は使用できなくなります。Linear 側で接続を取り消すには、Linear の設定から行ってください。',
       es: 'Se eliminará la autorización de Linear que guardó DSH, por lo que las conversaciones ya no podrán usar Linear. Para revocar la conexión del lado de Linear, use la configuración de Linear.',

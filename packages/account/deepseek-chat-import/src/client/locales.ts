@@ -6,7 +6,7 @@ export const NS = 'deepseekChatImport'
 /** Simplified Chinese dictionary (the key-set source of truth). */
 export const zh = {
   'settings.title': '导入 DeepSeek 会话',
-  'settings.description': '从 DeepSeek 账号或官网导出的 ZIP 文件导入聊天记录，在 DeepSeek Harness 中继续对话',
+  'settings.description': '从 DeepSeek 账号或官网导出的 ZIP 文件导入聊天记录，在 寿再办公 中继续对话',
   'settings.action': '导入',
   'dialog.title': '导入 DeepSeek 会话',
   'dialog.drop': '将 ZIP 文件拖到此处，或点击选择',
