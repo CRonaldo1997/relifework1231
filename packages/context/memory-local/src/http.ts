@@ -5,13 +5,21 @@
  * @module @deepseek-ai/dsh-memory-local/http
  */
 
+import { basename } from 'node:path'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-host-webserver'
+import type {} from '@deepseek-ai/dsh-workspace'
+import { workspaceMemoryKey } from './store.ts'
 import type { LocalMemoryStore, MemoryMutationResult, MemoryTarget, WorkspaceMemorySummary } from './store.ts'
 
 /** HTTP endpoint path serving memory reads (`GET`) and mutations (`POST`). */
 export const MEMORY_API_PATH = '/api/memory'
+
+/** Workspace summary enriched with its user-facing display name from `workspaceRegistry`. */
+export interface NamedWorkspaceMemorySummary extends WorkspaceMemorySummary {
+  readonly name: string
+}
 
 /** Payload returned by `GET /api/memory` and after `POST /api/memory`. */
 export interface MemoryStatePayload {
@@ -29,7 +37,7 @@ export interface MemoryStatePayload {
     readonly chars: number
     readonly limit: number
   } | null
-  readonly workspaces: readonly WorkspaceMemorySummary[]
+  readonly workspaces: readonly NamedWorkspaceMemorySummary[]
   readonly mutation?: MemoryMutationResult
 }
 
@@ -61,10 +69,62 @@ async function readJsonBody(req: IncomingMessage): Promise<unknown> {
   return parsed
 }
 
-function buildState(store: LocalMemoryStore, requestedCwd?: string, mutation?: MemoryMutationResult): MemoryStatePayload {
+function listNamedWorkspaces(ctx: Context, store: LocalMemoryStore): NamedWorkspaceMemorySummary[] {
+  const storedByKey = new Map<string, WorkspaceMemorySummary>()
+  for (const item of store.listWorkspaces()) {
+    storedByKey.set(item.key, item)
+  }
+
+  const seenKeys = new Set<string>()
+  const merged: NamedWorkspaceMemorySummary[] = []
+  const registry = ctx.get('workspaceRegistry')
+  if (registry !== undefined) {
+    for (const ws of registry.list()) {
+      let cwd: string
+      try {
+        cwd = registry.environments.mainDirectory(ws.defaultEnvironmentId)
+      } catch (_missingEnv) {
+        // Skip workspaces whose default environment cannot be resolved.
+        continue
+      }
+      const key = workspaceMemoryKey(cwd)
+      if (seenKeys.has(key)) continue
+      seenKeys.add(key)
+      const existing = storedByKey.get(key)
+      const name = ws.title.trim().length > 0 ? ws.title.trim() : (basename(cwd) || cwd)
+      merged.push({
+        key,
+        cwd,
+        name,
+        entries: existing?.entries ?? 0,
+        chars: existing?.chars ?? 0,
+        path: existing?.path ?? store.filePath('memory', cwd),
+      })
+    }
+  }
+
+  for (const item of storedByKey.values()) {
+    if (seenKeys.has(item.key)) continue
+    seenKeys.add(item.key)
+    const label = basename(item.cwd.replace(/[\\/]+$/, '')) || item.cwd
+    merged.push({
+      ...item,
+      name: label,
+    })
+  }
+
+  return merged
+}
+
+function buildState(
+  ctx: Context,
+  store: LocalMemoryStore,
+  requestedCwd?: string,
+  mutation?: MemoryMutationResult,
+): MemoryStatePayload {
   const userEntries = store.readEntries('user')
   const userChars = userEntries.join('\n§\n').length
-  const workspaces = store.listWorkspaces()
+  const workspaces = listNamedWorkspaces(ctx, store)
   const activeCwd = requestedCwd !== undefined && requestedCwd.trim().length > 0
     ? requestedCwd.trim()
     : workspaces[0]?.cwd
@@ -116,7 +176,7 @@ export function registerMemoryHttpRoutes(ctx: Context, store: LocalMemoryStore):
         const queryCwd = url.searchParams.get('cwd') ?? undefined
 
         if (req.method === 'GET') {
-          sendJson(res, 200, buildState(store, queryCwd))
+          sendJson(res, 200, buildState(ctx, store, queryCwd))
           return
         }
 
@@ -168,7 +228,7 @@ export function registerMemoryHttpRoutes(ctx: Context, store: LocalMemoryStore):
             return
           }
 
-          sendJson(res, mutation.success ? 200 : 400, buildState(store, bodyCwd, mutation))
+          sendJson(res, mutation.success ? 200 : 400, buildState(ctx, store, bodyCwd, mutation))
           return
         }
 

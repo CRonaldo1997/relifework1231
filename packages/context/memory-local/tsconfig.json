@@ -46,6 +46,9 @@
     },
     {
       "path": "../../host/webserver/tsconfig.host.json"
+    },
+    {
+      "path": "../../workspace/workspace"
     }
   ]
 }

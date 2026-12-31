@@ -8,9 +8,18 @@ type ScopeTab = 'user' | 'memory'
 interface WorkspaceSummary {
   readonly key: string
   readonly cwd: string
+  readonly name?: string
   readonly entries: number
   readonly chars: number
   readonly path: string
+}
+
+function workspaceDisplayName(ws: WorkspaceSummary): string {
+  const title = ws.name?.trim()
+  if (title !== undefined && title.length > 0) return title
+  const cleaned = ws.cwd.replace(/[\\/]+$/, '')
+  const segments = cleaned.split(/[\\/]/).filter(Boolean)
+  return segments.at(-1) ?? ws.cwd
 }
 
 interface MemoryStatePayload {
@@ -229,14 +238,17 @@ export function MemorySection({ t }: MemorySectionProps): JSX.Element {
               onChange={(event) => {
                 const value = event.target.value
                 setSelectedCwd(value)
+                setCustomCwd('')
                 setEditingIndex(null)
+                setError(null)
+                setNotice(null)
                 void loadState(value)
               }}
               aria-label={t('workspaceLabel')}
             >
               {data.workspaces.map(ws => (
                 <option key={ws.key} value={ws.cwd}>
-                  {ws.cwd} ({ws.entries})
+                  {workspaceDisplayName(ws)} ({ws.entries})
                 </option>
               ))}
             </select>
