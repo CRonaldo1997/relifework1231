@@ -69,6 +69,8 @@
 ### 2. 本地双层记忆（`packages/context/memory-local`）
 
 - 管理全局 `USER.md` 与按工作区隔离的 `MEMORY.md`，支持快照冻结注入与异步轮次提取，并提供 owner 鉴权的 `GET/POST /api/memory` 接口。
+- `src/http.ts`：`listNamedWorkspaces()` 可选读取 `ctx.get('workspaceRegistry')`（`devDependencies` 与 `tsconfig.json` 引入 `@deepseek-ai/dsh-workspace`，不加硬 `peerDependencies`），聚合侧栏全部已注册工作区及其显示名 `title`，按 `workspaceMemoryKey(cwd)` 关联各自的 `MEMORY.md` 条目数（暂无记忆的工作区显示 `(0)`，也可直接切换新增）；历史磁盘目录兜底取末级目录名。
+- `packages/client/ui-settings-memory/src/client/MemorySection.tsx`：项目级记忆下拉菜单仅展示工作区名称与条目数（不展示完整路径），切换时清空旧状态并加载对应工作区记忆。
 - 适配新版类型系统：将 `MessageSourceMap` 声明合并统一放入 `declare module '@deepseek-ai/dsh-llm/types'`（`src/extractor.ts`）。
 
 ### 3. 用户确认式自我进化（`packages/context/self-evolution` + `packages/client/ui-settings-memory`）
@@ -138,11 +140,33 @@
 
 ## 六、后续升级与开发注意事项
 
-1. **Windows 下前端热监听**：上游默认编译器 `tsrs` 在 Windows 暂不支持 `--watch`，运行 `pnpm run dev:web` 前需设置 `$env:DSH_TYPESCRIPT_COMPILER='typescript6'`。
-2. **基线对照**：当前仓库首个提交 `a22ed7ca` 为纯净上游基线，可用 `git diff a22ed7ca` 随时审阅全部改动。
-3. **声明合并位置**：新增 `MessageSourceMap` 或 `LlmRequestPurposeMap` 成员时必须合并到 `@deepseek-ai/dsh-llm/types`（而非 `@deepseek-ai/dsh-llm`）。
-4. **验证命令**：
+### 1. 已知踩坑点（必读）
+
+1. **增量编译时间戳（mtime）坑**：从旧仓库或外部目录复制文件覆盖源码时，若保留旧的修改时间（mtime），增量编译器 `tsrs` 会因 `lib/types/*` 时间较新而跳过重编，导致打包产物仍是上游旧代码（此前出现过 `ui-brand-official` 退回鲸鱼图标与「本地构建」）。**升级或批量复制后务必刷新 mtime 并清理受影响包的 `lib/` 再执行 `pnpm run build`**；打包前可用脚本确认 `packages/client/ui-brand-official/lib/client.js` 中包含 `sidebar.brand.name` / `conversation.hero.brand.mark` 且不含 `pixel-whale`。
+2. **工作区版本号对齐**：`memory-local`、`self-evolution`、`ui-settings-memory` 的 `package.json` `version` 必须与仓库根版本完全一致（当前为 `0.4.1-alpha.1`），否则桌面打包预检 `DshFamily.verifyVersions` 会报错退出。
+3. **Windows 下前端热监听**：上游默认编译器 `tsrs` 在 Windows 暂不支持 `--watch`，运行 `pnpm run dev:web` 前需设置 `$env:DSH_TYPESCRIPT_COMPILER='typescript6'`。
+4. **声明合并位置**：新增 `MessageSourceMap` 或 `LlmRequestPurposeMap` 成员时必须合并到 `@deepseek-ai/dsh-llm/types`（而非 `@deepseek-ai/dsh-llm`）。
+5. **打包时避免占用构建产物**：运行 `pnpm run build` 或 `package:desktop:win:x64:unsigned` 前需先停止本仓库启动的 `dsh web` / `start:desktop` / `dsh-cua-windows.exe` 进程，否则 CUA helper 目录校验会报文件损坏或占用。
+
+### 2. 基线对照与提交结构
+
+- `a22ed7ca`：`baseline upstream 1231`（纯净上游基线，随时可用 `git diff a22ed7ca` 审阅全部定制改动）。
+- `5eef7d6e`：`feat: customize upstream DeepSeek Harness into RelifeWork (寿再办公)`。
+- `9d2bfe78` / `b8c52217`：项目级记忆按侧栏工作区名称下拉切换及 `pnpm-lock.yaml` 同步。
+
+### 3. 升级上游 DeepSeek Harness 的标准流程（SOP）
+
+1. 将新版上游源码提交至独立的 `upstream` 分支，保留纯净上游基线。
+2. 基于 `main` 切出升级分支并 `git rebase upstream`（或 `git merge upstream`）：
+   - `locales.ts` / `zh.json` 冲突一律接受上游版本，随后重跑品牌替换。
+   - `pnpm-lock.yaml` 冲突直接接受上游版本，随后执行 `pnpm install`。
+   - `cordis.patch.yml` 保留上游新增插件/特性行，叠加本文件中的禁用与挂载项。
+   - 同步 3 个自定义包的 `package.json` `version` 到新上游版本。
+3. **关键安全审查**：用 `git diff <旧upstream>..<新upstream>` 扫描上游新增的插件、外网域名、遥测上报、账号入口、更新检查与新预设提示词，补充到闭网禁用清单和角色提示词覆盖中。
+4. 清理受影响包的 `lib/` 后执行全量构建与测试验证：
+   - 安装依赖：`pnpm install`
    - 全量类型检查：`pnpm run typecheck`
-   - 全量构建：`pnpm run build`
    - 定制包单测：`npx vitest run packages/context/memory-local/tests packages/context/self-evolution/tests packages/web/web-fetch-http/tests/fetch-http.spec.ts packages/client/web/tests/boot-page.client.spec.ts packages/client/web/tests/boot.client.spec.ts packages/client/ui-settings-web-search/tests/controller.client.spec.ts apps/desktop/tests/web-document.spec.ts`
-   - Windows 无签名安装包打包：`pnpm run package:win:x64:unsigned`（产出位于 `apps/desktop/.desktop-build/` 下）
+   - 全量构建：`pnpm run build`
+   - Windows 无签名安装包打包（含运行时冒烟测试）：`pnpm run package:desktop:win:x64:unsigned`（产出位于 `apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/relifework-<version>-win-x64-unsigned.exe`）
+5. 人工快速核验：开机动画与音频、无预览版说明弹窗、无登录框、左上角横版 Logo、首页小狮子、记忆按工作区名称切换、技能管理面板、自我进化确认卡片（含预览与确认/忽略）、自定义联网搜索设置。
