@@ -1,0 +1,53 @@
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.12));
+  border-radius: var(--dsw-radius-sm, 8px);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary, #6b7280);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.toggleOn {
+  background: var(--dsw-alias-state-business-tertiary, rgba(37, 99, 235, 0.09));
+  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary, #2563eb) 35%, transparent);
+  color: var(--dsw-alias-state-business-primary, #2563eb);
+}
+
+@media (hover: hover) {
+  .toggle:hover:not(:disabled) {
+    background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, 0.04));
+  }
+
+  .toggleOn:hover:not(:disabled) {
+    background: color-mix(
+      in srgb,
+      var(--dsw-alias-state-business-tertiary, rgba(37, 99, 235, 0.12)),
+      var(--dsw-alias-state-business-primary, #2563eb) 8%
+    );
+  }
+}
+
+.toggle:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #2563eb));
+  outline-offset: 2px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--dsw-alias-label-tertiary, #9ca3af);
+  flex: 0 0 auto;
+}
+
+.toggleOn .dot {
+  background: var(--dsw-alias-state-business-primary, #2563eb);
+}
